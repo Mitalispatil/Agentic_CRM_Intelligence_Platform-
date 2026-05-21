@@ -1,0 +1,1345 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Agentic CRM Intelligence Platform",
+    "description": "Email ingestion, multi-layer intelligence, and CRM dashboard API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/ingest": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Ingest a new email",
+        "description": "Validates schema, deduplicates by message_id, links thread, runs heuristics and async classification.",
+        "operationId": "ingest_api_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailIngestPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestJobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/status/{job_id}": {
+      "get": {
+        "tags": [
+          "ingest"
+        ],
+        "summary": "Check processing job status",
+        "operationId": "job_status_api_status__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            },
+            "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream/start": {
+      "post": {
+        "tags": [
+          "stream"
+        ],
+        "summary": "Replay email-data-advanced.json as a stream",
+        "operationId": "stream_start_api_stream_start_post",
+        "parameters": [
+          {
+            "name": "emails_per_sec",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 50.0,
+              "minimum": 0.1,
+              "description": "Emails per second",
+              "default": 2.0,
+              "title": "Emails Per Sec"
+            },
+            "description": "Emails per second",
+            "example": 2.0
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/dataset/info": {
+      "get": {
+        "tags": [
+          "stream"
+        ],
+        "summary": "Dataset Info",
+        "operationId": "dataset_info_api_dataset_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream/stop": {
+      "post": {
+        "tags": [
+          "stream"
+        ],
+        "summary": "Stream Stop",
+        "operationId": "stream_stop_api_stream_stop_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stream/status": {
+      "get": {
+        "tags": [
+          "stream"
+        ],
+        "summary": "Stream Status",
+        "operationId": "stream_status_api_stream_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/stats": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Dashboard Stats",
+        "operationId": "dashboard_stats_dashboard_stats_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{contact_email}": {
+      "get": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "Full threads for a contact",
+        "operationId": "get_threads_by_contact_threads__contact_email__get",
+        "parameters": [
+          {
+            "name": "contact_email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contact Email"
+            },
+            "example": "bob.jones@enterprise.net"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/emails": {
+      "get": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "List emails for inbox (filterable)",
+        "operationId": "list_emails_emails_get",
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "all | needs_human | auto_replied | escalated | spam",
+              "default": "all",
+              "title": "Tab"
+            },
+            "description": "all | needs_human | auto_replied | escalated | spam",
+            "example": "needs_human"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Search"
+            },
+            "example": "refund"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/respond/{email_id}": {
+      "post": {
+        "tags": [
+          "respond"
+        ],
+        "summary": "Send a manual reply",
+        "operationId": "send_reply_respond__email_id__post",
+        "parameters": [
+          {
+            "name": "email_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Database email id",
+              "title": "Email Id"
+            },
+            "description": "Database email id",
+            "example": 6
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyPayload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drafts/{draft_id}": {
+      "patch": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Edit a proposed auto-reply draft",
+        "operationId": "edit_draft_drafts__draft_id__patch",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Action/draft id",
+              "title": "Draft Id"
+            },
+            "description": "Action/draft id",
+            "example": 3
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftUpdateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/drafts/{draft_id}/approve": {
+      "post": {
+        "tags": [
+          "drafts"
+        ],
+        "summary": "Approve and send draft",
+        "operationId": "approve_draft_drafts__draft_id__approve_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Draft Id"
+            },
+            "example": 3
+          },
+          {
+            "name": "approved_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "User approving the draft",
+              "default": "user",
+              "title": "Approved By"
+            },
+            "description": "User approving the draft",
+            "example": "user"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveDraftResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/sentiment-trend": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Sentiment time series per sender or global",
+        "operationId": "sentiment_trend_analytics_sentiment_trend_get",
+        "parameters": [
+          {
+            "name": "sender",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sender"
+            },
+            "example": "karen.w@retail-co.com"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            },
+            "example": 30
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/category-breakdown": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Category Breakdown",
+        "operationId": "category_breakdown_analytics_category_breakdown_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/response-heatmap": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Response Heatmap",
+        "operationId": "response_heatmap_analytics_response_heatmap_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/at-risk": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "At Risk Accounts",
+        "operationId": "at_risk_accounts_analytics_at_risk_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analytics/agent-performance": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Agent Performance",
+        "operationId": "agent_performance_analytics_agent_performance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contacts/{email}": {
+      "get": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Get contact CRM profile",
+        "operationId": "get_contact_contacts__email__get",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Email"
+            },
+            "example": "bob.jones@enterprise.net"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contacts/{email}/status": {
+      "patch": {
+        "tags": [
+          "contacts"
+        ],
+        "summary": "Update contact status",
+        "operationId": "update_contact_status_contacts__email__status_patch",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Email"
+            },
+            "example": "karen.w@retail-co.com"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactStatusUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rag/search": {
+      "get": {
+        "tags": [
+          "rag"
+        ],
+        "summary": "Debug retrieval endpoint (stub)",
+        "operationId": "rag_search_rag_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Q"
+            },
+            "example": "refund policy churn retention"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/intelligence/reputation": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Reputation",
+        "operationId": "reputation_intelligence_reputation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agent/dry-run/{email_id}": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Run agent in dry-run mode (plan only)",
+        "operationId": "agent_dry_run_agent_dry_run__email_id__post",
+        "parameters": [
+          {
+            "name": "email_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Email id (e.g. msg_060 escalation)",
+              "title": "Email Id"
+            },
+            "description": "Email id (e.g. msg_060 escalation)",
+            "example": 60
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit/{entity_type}/{entity_id}": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Audit history for an entity",
+        "operationId": "get_audit_audit__entity_type___entity_id__get",
+        "parameters": [
+          {
+            "name": "entity_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Entity Type"
+            },
+            "example": "email"
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entity Id"
+            },
+            "example": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApproveDraftResponse": {
+        "properties": {
+          "draft_id": {
+            "type": "integer",
+            "title": "Draft Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "email_id": {
+            "type": "integer",
+            "title": "Email Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft_id",
+          "status",
+          "email_id"
+        ],
+        "title": "ApproveDraftResponse",
+        "example": {
+          "draft_id": 3,
+          "email_id": 6,
+          "status": "sent"
+        }
+      },
+      "ContactStatusResponse": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "status"
+        ],
+        "title": "ContactStatusResponse",
+        "example": {
+          "email": "bob.jones@enterprise.net",
+          "status": "VIP"
+        }
+      },
+      "ContactStatusUpdate": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "VIP | Blocked | Active | Churned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ContactStatusUpdate",
+        "example": {
+          "status": "VIP"
+        }
+      },
+      "DraftUpdate": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "Edited auto-reply draft text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "DraftUpdate",
+        "example": {
+          "content": "We sincerely apologize for the delay. A specialist will review your refund request under our policy within 24 hours."
+        }
+      },
+      "DraftUpdateResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "proposed_content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "proposed_content"
+        ],
+        "title": "DraftUpdateResponse",
+        "example": {
+          "id": 3,
+          "proposed_content": "We sincerely apologize for the delay..."
+        }
+      },
+      "EmailIngestPayload": {
+        "properties": {
+          "message_id": {
+            "type": "string",
+            "title": "Message Id",
+            "description": "Unique message identifier",
+            "examples": [
+              "msg_001"
+            ]
+          },
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id",
+            "description": "Conversation thread key",
+            "examples": [
+              "thread_alice_pricing"
+            ]
+          },
+          "sender": {
+            "type": "string",
+            "title": "Sender",
+            "description": "Sender email address"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject",
+            "description": "Email subject line"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body",
+            "description": "Plain-text email body"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Timestamp",
+            "description": "ISO 8601 timestamp, e.g. 2023-10-01T09:00:00Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message_id",
+          "thread_id",
+          "sender",
+          "timestamp"
+        ],
+        "title": "EmailIngestPayload",
+        "description": "Body for POST /api/ingest \u2014 matches email-data-advanced.json.",
+        "examples": [
+          {
+            "body": "Hi, I was looking at your enterprise plan. Do you offer discounts for non-profits?",
+            "message_id": "msg_001",
+            "sender": "alice.smith@greenlight-npo.org",
+            "subject": "Question about pricing",
+            "thread_id": "thread_alice_pricing",
+            "timestamp": "2023-10-01T09:00:00Z"
+          },
+          {
+            "body": "Under GDPR Article 20, I am formally requesting a complete export of all personal data your platform holds about me. Please provide this within the statutory 30-day window.",
+            "message_id": "msg_052",
+            "sender": "marcus.del@fintech-startup.co",
+            "subject": "Data Export: GDPR Right to Portability Request",
+            "thread_id": "thread_gdpr_001",
+            "timestamp": "2023-10-17T08:00:00Z"
+          },
+          {
+            "body": "Our production server is not responding. We need support immediately. This is a P0 incident.",
+            "message_id": "msg_002",
+            "sender": "bob.jones@enterprise.net",
+            "subject": "URGENT: Production System Down",
+            "thread_id": "thread_bob_outage",
+            "timestamp": "2023-10-01T09:15:00Z"
+          }
+        ],
+        "example": {
+          "body": "Hi, I was looking at your enterprise plan. Do you offer discounts for non-profits? We are a registered 501(c)(3) and work with underserved communities.",
+          "message_id": "msg_001",
+          "sender": "alice.smith@greenlight-npo.org",
+          "subject": "Question about pricing",
+          "thread_id": "thread_alice_pricing",
+          "timestamp": "2023-10-01T09:00:00Z"
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IngestJobResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "duplicate": {
+            "type": "boolean",
+            "title": "Duplicate"
+          },
+          "email_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "duplicate",
+          "email_id"
+        ],
+        "title": "IngestJobResponse",
+        "example": {
+          "duplicate": false,
+          "email_id": 42,
+          "job_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "status": "pending"
+        }
+      },
+      "JobStatusResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "email_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "email_id",
+          "error",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "JobStatusResponse",
+        "example": {
+          "completed_at": "2023-10-01T09:00:02",
+          "created_at": "2023-10-01T09:00:00",
+          "email_id": 42,
+          "job_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+          "status": "completed"
+        }
+      },
+      "ReplyPayload": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body",
+            "description": "Reply text to send"
+          },
+          "sent_by": {
+            "type": "string",
+            "title": "Sent By",
+            "description": "Actor sending the reply",
+            "default": "user"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "ReplyPayload",
+        "example": {
+          "body": "Thank you for contacting us. We've escalated your request to our billing team.",
+          "sent_by": "user"
+        }
+      },
+      "ReplyResponse": {
+        "properties": {
+          "email_id": {
+            "type": "integer",
+            "title": "Email Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "sent_at": {
+            "type": "string",
+            "title": "Sent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email_id",
+          "status",
+          "sent_at"
+        ],
+        "title": "ReplyResponse",
+        "example": {
+          "email_id": 6,
+          "sent_at": "2023-10-10T12:00:00",
+          "status": "Replied"
+        }
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
